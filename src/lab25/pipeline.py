@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from .constants import ABSTAIN_REASONS, EVIDENCE_HINTS
+from .constants import EVIDENCE_HINTS
 from .geometry import box_errors
 from .io_utils import abs_image_path, gold_by_split, image_size
 from .parsing import extract_fields, extract_json, extract_raw_box, normalize_decision, normalize_reason
@@ -42,8 +42,27 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    decision = normalize_decision(fields.get("decision"))
+    reason = normalize_reason(fields.get("abstain_reason"))
+    abstain_flag = fields.get("abstain")
+    rationale = fields.get("rationale")
+    out = {"rationale": rationale if isinstance(rationale, str) else "", "consistency_fix": None}
+    if abstain_flag is True or decision == "ABSTAIN":
+        if decision != "ABSTAIN" or abstain_flag is not True or reason is None or box_norm1000:
+            out["consistency_fix"] = "Normalized abstention fields"
+        return dict(out, decision="ABSTAIN", abstain=True,
+                    abstain_reason=reason or "MISSING_EVIDENCE", box_norm1000=None)
+
+    errors = box_errors(box_norm1000)
+    if not errors:
+        box_norm1000 = [round(value) for value in box_norm1000]
+        errors = box_errors(box_norm1000)
+    if decision not in ("APPROVE", "REJECT") or errors:
+        return dict(out, decision="ABSTAIN", abstain=True, abstain_reason="MISSING_EVIDENCE",
+                    box_norm1000=None, consistency_fix="Decision or evidence box is invalid")
+    if abstain_flag is not False or fields.get("abstain_reason") is not None:
+        out["consistency_fix"] = "Normalized decision fields"
+    return dict(out, decision=decision, abstain=False, abstain_reason=None, box_norm1000=box_norm1000)
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:

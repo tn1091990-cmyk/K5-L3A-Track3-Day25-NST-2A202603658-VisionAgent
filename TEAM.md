@@ -1,34 +1,18 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** TODO (khớp `group_name` trong `submission/group_info.json`)
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
+- **Tên nhóm** NST
+- **Level/lớp** L3A
+- **Repo nhóm** [K5-L3A-Track3-Day25-NST-2A202603658-VisionAgent](https://github.com/tn1091990-cmyk/K5-L3A-Track3-Day25-NST-2A202603658-VisionAgent)
 
-> Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
-> Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
+| Họ và tên | MSSV | Vai trò | Đóng góp chính |
+|---|---|---|---|
+| NguyenSonTung | 2A202603658 | Thành viên duy nhất | Cung cấp bộ ảnh ban đầu và yêu cầu chạy Qwen3-VL local |
 
-# Thành viên
-
-| STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
-|---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
-
-Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
-
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
+Bộ ảnh injection, phần triển khai code, lượt chạy đo và bản nháp báo cáo được thực hiện với hỗ trợ AI.
+Danh sách hiện có một thành viên. Script của đề yêu cầu 3–4 thành viên.
 
 # Cá nhân
 
-INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
+## NguyenSonTung-2A202603658
 
-Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
-
-## HoVaTen-MSSV
-
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+Phần tự đánh giá đóng góp, kiến thức đã học và khó khăn cần NguyenSonTung tự ghi theo trải nghiệm của mình.

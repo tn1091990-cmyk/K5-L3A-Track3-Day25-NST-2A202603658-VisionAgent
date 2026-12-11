@@ -243,7 +243,41 @@ có số tiền cụ thể. Tên file không đoán được category thì truy�
 **Quy ước gold invoice:** khoanh sát trường TOTAL gồm nhãn TOTAL và giá trị tiền, không khoanh cả hoá đơn;
 dùng cùng quy ước cho probe và main. Box phải có tỉ lệ diện tích trong khoảng (0.002, 0.90).
 
-## 3. Bước 2 — Host chung Qwen3-VL-4B trên Google Colab (GPU T4)
+## 3. Bước 2 — Host Qwen3-VL-4B local bằng llama.cpp
+
+Trên máy Windows dùng Radeon RX 6900 XT, lần chạy local sử dụng llama.cpp b13171 (bản Windows x64 Vulkan).
+Giải nén bản phát hành vào `%LOCALAPPDATA%\Lab25-llama` rồi lưu hai file từ kho
+[Qwen/Qwen3-VL-4B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/tree/main)
+vào cùng thư mục.
+
+- `Qwen3VL-4B-Instruct-Q4_K_M.gguf` cho mô hình.
+- `mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf` cho đầu vào ảnh.
+
+Tải [bản Windows x64 Vulkan b13171](https://github.com/ggml-org/llama.cpp/releases/tag/b13171).
+Sau đó mở PowerShell tại thư mục repo và chạy:
+
+```powershell
+python -m pip install -r requirements.txt
+python -X utf8 src/serve_local.py
+```
+
+Ở cửa sổ PowerShell thứ hai:
+
+```powershell
+$env:PYTHONUTF8 = "1"
+$env:VLM_BASE_URL = "http://127.0.0.1:8080/v1"
+python src/run_lab.py ping
+python src/run_lab.py probe
+```
+
+Đối chiếu quy ước suy ra với `submission/converter.py`, rồi chạy `sweep`, `main`, `stress`,
+`overlays` và `report` qua `src/run_lab.py`. Adapter đổi kích thước ảnh theo ngân sách pixel, ghi
+số token ảnh từ log thực tế và chuyển tiếp đến llama.cpp qua loopback. Trên Windows, adapter lấy mẫu
+VRAM dành riêng cho tiến trình trong sweep và ghi đỉnh quan sát được (MiB).
+Mặc định main/stress dùng 401408 pixel. Có thể truyền `--model-dir` cho adapter để dùng thư mục khác
+hoặc `--gpu-layers 0` để chạy trên CPU. Model và log nằm ngoài repo.
+
+### Phương án Colab T4 của đề bài
 
 **Phần A — thành viên host (Infra Lead)**
 

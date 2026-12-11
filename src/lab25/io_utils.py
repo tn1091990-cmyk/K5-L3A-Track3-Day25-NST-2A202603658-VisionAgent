@@ -201,7 +201,7 @@ def abs_image_path(submission: str | Path, gold_row: dict) -> Path:
 
 
 # ---------------------------------------------------------------- group
-def group_info_errors(path: str | Path) -> list[str]:
+def group_info_errors(path: str | Path, *, solo: bool = False) -> list[str]:
     """group_info.json: {"group_name": str, "members": [{"name", "student_id", "role"}, ...]} — 3–4 thành viên."""
     path = Path(path)
     if not path.exists():
@@ -218,8 +218,10 @@ def group_info_errors(path: str | Path) -> list[str]:
     if not str(info.get("group_name") or "").strip():
         errs.append("thiếu group_name")
     members = info.get("members")
-    if not isinstance(members, list) or not 3 <= len(members) <= 4:
-        errs.append("members phải là danh sách 3–4 thành viên")
+    allowed_sizes = (1,) if solo else (3, 4)
+    if not isinstance(members, list) or len(members) not in allowed_sizes:
+        expected = "1 thành viên" if solo else "3–4 thành viên"
+        errs.append(f"members phải là danh sách {expected}")
     else:
         ids = set()
         for i, m in enumerate(members, 1):

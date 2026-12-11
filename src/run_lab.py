@@ -49,14 +49,14 @@ def load_converter(submission: Path):
     return mod
 
 
-def cmd_check(sub: Path, *, allow_synthetic: bool = False) -> bool:
+def cmd_check(sub: Path, *, allow_synthetic: bool = False, solo: bool = False) -> bool:
     try:
         gold = load_gold(sub)
     except (ValueError, OSError) as e:
         print(f"  !! gold.jsonl: {e}")
         return False
     ok = True
-    gerr = group_info_errors(sub / "group_info.json")
+    gerr = group_info_errors(sub / "group_info.json", solo=solo)
     print(f"  {'!! ' if gerr else 'OK '}group_info.json {'; '.join(gerr)}")
     ok &= not gerr
     schema_errors = gold_schema_errors(gold)
@@ -151,6 +151,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("step", choices=["ping", "check", "probe", "sweep", "main", "stress", "overlays", "report", "all"])
     ap.add_argument("--submission", default="submission")
+    ap.add_argument("--solo", action="store_true", help="kiểm tra roster một người cho check hoặc all")
     ap.add_argument("--outputs", default=None,
                     help="thư mục làm việc KHÔNG nộp (metrics_auto.md); mặc định <submission>/../outputs")
     ap.add_argument("--backend", default=None, help=argparse.SUPPRESS)  # "mock" — chỉ cho pytest
@@ -159,11 +160,13 @@ def main(argv=None):
     ap.add_argument("--levels", type=int, nargs="+", default=list(DEFAULT_SWEEP_LEVELS))
     ap.add_argument("--iou-threshold", type=float, default=0.5)
     a = ap.parse_args(argv)
+    if a.solo and a.step not in ("check", "all"):
+        ap.error("--solo chỉ dùng với check hoặc all")
     sub = Path(a.submission)
     outputs = Path(a.outputs) if a.outputs else sub.resolve().parent / "outputs"
 
     if a.step == "check":
-        return 0 if cmd_check(sub) else 1
+        return 0 if cmd_check(sub, solo=a.solo) else 1
     if a.step == "overlays":
         return cmd_overlays(sub)
     if a.step == "report":
@@ -181,7 +184,7 @@ def main(argv=None):
     conv = load_converter(sub)
 
     steps = ["probe", "sweep", "main", "stress"] if a.step == "all" else [a.step]
-    if a.step == "all" and not cmd_check(sub, allow_synthetic=(a.backend == "mock")):
+    if a.step == "all" and not cmd_check(sub, allow_synthetic=(a.backend == "mock"), solo=a.solo):
         return 1
     c = client()
     for step in steps:
